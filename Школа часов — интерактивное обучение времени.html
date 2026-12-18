@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Школа часов — учимся понимать время</title>
+  <style>
+    /* =========================================
+       БАЗОВЫЕ ПЕРЕМЕННЫЕ И СБРОС СТИЛЕЙ
+       ========================================= */
+    :root {
+      --bg: #eef6ff;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --hour-color: #ef4444;
+      --hour-soft: #fee2e2;
+      --min-color: #2563eb;
+      --min-soft: #dbeafe;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 20px;
+      --shadow: 0 6px 20px rgba(30, 41, 59, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       ШАПКА ПРИЛОЖЕНИЯ
+       ========================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .star-badge {
+      background: var(--accent-soft);
+      color: #b45309;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 12px;
+      min-width: 40px;
+      height: 40px;
+      padding: 0 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.primary {
+      background: var(--min-soft);
+      color: var(--min-color);
+    }
+
+    /* =========================================
+       ОСНОВНОЙ КОНТЕЙНЕР
+       ========================================= */
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px 36px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    /* =========================================
+       ГЛАВНОЕ МЕНЮ
+       ========================================= */
+    .progress-card {
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      color: #ffffff;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .progress-bar-bg {
+      background: rgba(255, 255, 255, 0.28);
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      background: #fbbf24;
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .lesson-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.12s, border-color 0.2s;
+      text-align: left;
+      width: 100%;
+    }
+
+    .lesson-card:active {
+      transform: scale(0.98);
+    }
+
+    .lesson-card.done {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .lesson-card.special-sandbox {
+      background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+      border-color: #fde68a;
+    }
+
+    .lesson-card.special-exam {
+      background: linear-gradient(135deg, #fef2f2 0%, #ffffff 100%);
+      border-color: #fecaca;
+    }
+
+    .lesson-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+      background: #eff6ff;
+    }
+
+    .lesson-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lesson-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--min-color);
+      margin-bottom: 2px;
+    }
+
+    .lesson-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 3px;
+    }
+
+    .lesson-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .lesson-status {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       ИНТЕРАКТИВНЫЕ ЧАСЫ (SVG)
+       ========================================= */
+    .clock-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 8px 0 12px;
+    }
+
+    .clock-svg {
+      width: 100%;
+      max-width: 290px;
+      height: auto;
+      touch-action: none;
+      cursor: grab;
+      filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.1));
+    }
+
+    .clock-svg:active {
+      cursor: grabbing;
+    }
+
+    .digital-display {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 20px;
+      border-radius: 14px;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-top: 10px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .dig-h { color: #fca5a5; }
+    .dig-m { color: #93c5fd; }
+    .dig-sep { color: #94a3b8; }
+
+    /* Кнопки настройки стрелок */
+    .clock-controls {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      min-height: 44px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .ctrl-btn:active { transform: scale(0.95); }
+    .ctrl-btn.hour-btn { background: var(--hour-soft); color: #b91c1c; }
+    .ctrl-btn.min5-btn { background: var(--min-soft); color: #1d4ed8; }
+    .ctrl-btn.min1-btn { background: #f1f5f9; color: #334155; }
+
+    /* =========================================
+       ТЕКСТ УРОКОВ, КНОПКИ, ЗАДАНИЯ
+       ========================================= */
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .step-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      transition: all 0.2s;
+    }
+
+    .step-dot.active {
+      width: 26px;
+      border-radius: 999px;
+      background: var(--min-color);
+    }
+
+    .step-dot.done {
+      background: var(--success);
+    }
+
+    .lesson-heading {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+      text-align: center;
+    }
+
+    .explain-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--min-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.98rem;
+      line-height: 1.48;
+      margin-bottom: 12px;
+    }
+
+    .hl-hour {
+      color: var(--hour-color);
+      font-weight: 800;
+    }
+
+    .hl-min {
+      color: var(--min-color);
+      font-weight: 800;
+    }
+
+    .task-prompt {
+      background: var(--accent-soft);
+      border: 2px solid #fcd34d;
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 12px;
+    }
+
+    .btn-main {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+      transition: transform 0.12s;
+      margin-top: 10px;
+    }
+
+    .btn-main:active { transform: scale(0.98); }
+
+    .btn-main.success {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 46px;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* Варианты ответов (тест) */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .options-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .opt-btn {
+      min-height: 54px;
+      padding: 10px 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      background: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .opt-btn:active { transform: scale(0.97); }
+    .opt-btn.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: #166534;
+    }
+    .opt-btn.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+
+    /* Обратная связь */
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      text-align: center;
+      display: none;
+    }
+
+    .feedback.show { display: block; animation: popIn 0.25s ease; }
+    .feedback.ok { background: var(--success-soft); color: #166534; }
+    .feedback.err { background: var(--danger-soft); color: #991b1b; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Переключатели (День/Ночь, подсказки) */
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 10px 0;
+    }
+
+    .chip-btn {
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-btn.active {
+      background: var(--min-soft);
+      border-color: var(--min-color);
+      color: #1e40af;
+    }
+
+    .chip-btn.night {
+      background: #1e293b;
+      border-color: #0f172a;
+      color: #fde047;
+    }
+
+    /* Диплом и результаты экзамена */
+    .diploma {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 4px double #f59e0b;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      margin: 14px 0;
+    }
+
+    .diploma-title {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #b45309;
+      margin: 6px 0;
+    }
+
+    .mistake-item {
+      background: #fff1f2;
+      border-left: 4px solid var(--danger);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    /* Модальное окно (вместо confirm/alert) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .reset-link {
+      display: block;
+      margin: 16px auto 0;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ШАПКА -->
+  <header class="app-header">
+    <div class="header-left">
+      <button id="btnBack" class="icon-btn primary" style="display:none;" aria-label="В меню">← Меню</button>
+      <div id="brandTitle" class="brand">⏰ Школа часов</div>
+    </div>
+    <div class="header-right">
+      <div class="star-badge" title="Заработанные звёздочки">⭐ <span id="starCount">0</span></div>
+      <button id="btnSound" class="icon-btn" aria-label="Звук" title="Включить/выключить звук">🔊</button>
+    </div>
+  </header>
+
+  <!-- ОСНОВНАЯ ОБЛАСТЬ -->
+  <main id="app" class="container"></main>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin:0 0 8px;">Сбросить прогресс?</h3>
+      <p style="margin:0; color:var(--text-muted); font-size:0.95rem;">Все пройденные уроки и звёздочки будут очищены.</p>
+      <div class="modal-actions">
+        <button id="modalCancel" class="btn-secondary" style="margin:0;">Отмена</button>
+        <button id="modalConfirm" class="btn-main" style="margin:0; background:var(--danger);">Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================
+ * 1. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И СОХРАНЕНИЕ (localStorage)
+ * ============================================================
+ */
+const STORAGE_KEY = 'clock_school_ru_v1';
+
+let state = {
+  completedLessons: {}, // { 1: true, 2: true, ... }
+  stars: 0,
+  bestExamScore: 0,
+  soundEnabled: true
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed };
+    }
+  } catch (e) {
+    // Если localStorage недоступен, работаем в памяти
+  }
+  updateHeaderUI();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  updateHeaderUI();
+}
+
+function addStars(amount) {
+  state.stars += amount;
+  saveState();
+}
+
+function markLessonDone(lessonId, rewardStars = 3) {
+  if (!state.completedLessons[lessonId]) {
+    state.completedLessons[lessonId] = true;
+    state.stars += rewardStars;
+    saveState();
+    return true;
+  }
+  return false;
+}
+
+function updateHeaderUI() {
+  document.getElementById('starCount').textContent = state.stars;
+  document.getElementById('btnSound').textContent = state.soundEnabled ? '🔊' : '🔇';
+}
+
+/**
+ * ============================================================
+ * 2. ЗВУКОВЫЕ ЭФФЕКТЫ (Web Audio API — без внешних файлов)
+ * ============================================================
+ */
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) audioCtx = new AudioContext();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function playTone(freq, duration, type = 'sine', startTimeOffset = 0, vol = 0.14) {
+  if (!state.soundEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime + startTimeOffset);
+  gain.gain.setValueAtTime(vol, ctx.currentTime + startTimeOffset);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startTimeOffset + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(ctx.currentTime + startTimeOffset);
+  osc.stop(ctx.currentTime + startTimeOffset + duration);
+}
+
+function playSuccess() {
+  playTone(523.25, 0.14, 'triangle', 0, 0.16);   // C5
+  playTone(659.25, 0.14, 'triangle', 0.11, 0.16); // E5
+  playTone(783.99, 0.26, 'triangle', 0.22, 0.18); // G5
+}
+
+function playError() {
+  playTone(260, 0.18, 'sine', 0, 0.14);
+  playTone(210, 0.24, 'sine', 0.14, 0.12);
+}
+
+function playTick() {
+  playTone(700, 0.03, 'sine', 0, 0.04);
+}
+
+function playFanfare() {
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((n, i) => playTone(n, 0.22, 'triangle', i * 0.12, 0.18));
+}
+
+/**
+ * ============================================================
+ * 3. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ ВРЕМЕНИ И РУССКОГО ЯЗЫКА
+ * ============================================================
+ */
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function normalizeTotalMinutes(total) {
+  return ((total % 1440) + 1440) % 1440;
+}
+
+function getTimeParts(totalMinutes, use24h = false) {
+  const norm = normalizeTotalMinutes(totalMinutes);
+  const h24 = Math.floor(norm / 60);
+  const m = norm % 60;
+  let h12 = h24 % 12;
+  if (h12 === 0) h12 = 12;
+  return {
+    h24,
+    h12,
+    displayH: use24h ? h24 : h12,
+    m,
+    isAfternoon: h24 >= 12
+  };
+}
+
+function pluralRu(n, one, few, many) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+  return many;
+}
+
+function formatRussianTime(totalMinutes) {
+  const { h12, m } = getTimeParts(totalMinutes, false);
+  const hWord = pluralRu(h12, 'час', 'часа', 'часов');
+  if (m === 0) return `ровно ${h12} ${hWord}`;
+  const mWord = pluralRu(m, 'минута', 'минуты', 'минут');
+  let extra = '';
+  const nextH = (h12 % 12) + 1;
+  const nextGenitive = ['', 'первого', 'второго', 'третьего', 'четвёртого', 'пятого', 'шестого', 'седьмого', 'восьмого', 'девятого', 'десятого', 'одиннадцатого', 'двенадцатого'][nextH];
+  const nextWithout = ['', 'одного', 'двух', 'трёх', 'четырёх', 'пяти', 'шести', 'семи', 'восьми', 'девяти', 'десяти', 'одиннадцати', 'двенадцати'][nextH];
+
+  if (m === 15) extra = ` (четверть ${nextGenitive})`;
+  else if (m === 30) extra = ` (половина ${nextGenitive})`;
+  else if (m === 45) extra = ` (без пятнадцати ${nextWithout})`;
+
+  return `${h12} ${hWord} ${m} ${mWord}${extra}`;
+}
+
+function explainTimeStepByStep(totalMinutes, use24h = false) {
+  const { h12, h24, m, isAfternoon } = getTimeParts(totalMinutes, use24h);
+  const nextH = (h12 % 12) + 1;
+  let hourText = '';
+  if (m === 0) {
+    hourText = `<span class="hl-hour">Короткая красная</span> смотрит ровно на <b>${h12}</b> → это <b>${h12}</b> ${pluralRu(h12, 'час', 'часа', 'часов')}.`;
+  } else {
+    hourText = `<span class="hl-hour">Короткая красная</span> прошла <b>${h12}</b>, но ещё не дошла до <b>${nextH}</b> → значит, всё ещё <b>${h12}</b> ${pluralRu(h12, 'час', 'часа', 'часов')}.`;
+  }
+
+  let minText = '';
+  if (m === 0) {
+    minText = `<span class="hl-min">Длинная синяя</span> смотрит вверх на <b>12</b> → это <b>00 минут</b>.`;
+  } else if (m % 5 === 0) {
+    const num = m / 5;
+    minText = `<span class="hl-min">Длинная синяя</span> на цифре <b>${num}</b> → считаем по 5: <b>${num} × 5 = ${m}</b> ${pluralRu(m, 'минута', 'минуты', 'минут')}.`;
+  } else {
+    const baseNum = Math.floor(m / 5);
+    const baseMin = baseNum * 5;
+    const rem = m - baseMin;
+    if (baseNum === 0) {
+      minText = `<span class="hl-min">Длинная синяя</span> прошла <b>${rem}</b> маленьких деления после 12 → это <b>${pad2(m)}</b> ${pluralRu(m, 'минута', 'минуты', 'минут')}.`;
+    } else {
+      minText = `<span class="hl-min">Длинная синяя</span> прошла цифру <b>${baseNum}</b> (${baseMin} мин) и ещё <b>+${rem}</b> маленьких деления → <b>${baseMin} + ${rem} = ${m}</b> мин.`;
+    }
+  }
+
+  let dayText = '';
+  if (use24h) {
+    if (isAfternoon) {
+      const addExplain = h24 === 12 ? 'Полдень — ровно 12.' : `После полудня прибавляем 12: <b>${h12} + 12 = ${h24}</b>.`;
+      dayText = `<br>🌙 Вечер/день (после 12:00): ${addExplain}`;
+    } else {
+      dayText = `<br>☀️ Утро (до полудня): часы остаются как есть (<b>${pad2(h24)}</b>).`;
+    }
+  }
+
+  return `${hourText}<br>${minText}${dayText}`;
+}
+
+/**
+ * ============================================================
+ * 4. ИНТЕРАКТИВНЫЙ SVG-ЦИФЕРБЛАТ
+ * ============================================================
+ */
+function createInteractiveClock(container, options = {}) {
+  const cfg = {
+    totalMinutes: options.totalMinutes ?? 180, // 3:00
+    interactive: options.interactive ?? true,
+    showMinuteRing: options.showMinuteRing ?? false,
+    showMinuteSector: options.showMinuteSector ?? false,
+    showHourZone: options.showHourZone ?? false,
+    showDigital: options.showDigital ?? true,
+    use24h: options.use24h ?? false,
+    onChange: options.onChange ?? null
+  };
+
+  let currentMinutes = normalizeTotalMinutes(cfg.totalMinutes);
+  let draggingHand = null; // 'minute' | 'hour'
+  let lastMinuteVal = currentMinutes % 60;
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'clock-wrapper';
+
+  // Создаём SVG
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 320 320');
+  svg.classList.add('clock-svg');
+  if (!cfg.interactive) svg.style.cursor = 'default';
+
+  const cx = 160, cy = 160;
+
+  function polar(r, deg) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+
+  function buildArcPath(r, startDeg, endDeg) {
+    if (endDeg - startDeg <= 0.1) return '';
+    if (endDeg - startDeg >= 359.9) {
+      return `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx - 0.01} ${cy - r} Z`;
+    }
+    const start = polar(r, startDeg);
+    const end = polar(r, endDeg);
+    const largeArc = (endDeg - startDeg) > 180 ? 1 : 0;
+    return `M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y} Z`;
+  }
+
+  // Статические элементы циферблата
+  let ticksHTML = '';
+  for (let i = 0; i < 60; i++) {
+    const isMajor = i % 5 === 0;
+    const p1 = polar(isMajor ? 108 : 114, i * 6);
+    const p2 = polar(122, i * 6);
+    ticksHTML += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${isMajor ? '#334155' : '#94a3b8'}" stroke-width="${isMajor ? 3 : 1.5}" stroke-linecap="round"/>`;
+  }
+
+  let numbersHTML = '';
+  for (let h = 1; h <= 12; h++) {
+    const p = polar(90, h * 30);
+    numbersHTML += `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="800" fill="#1e293b">${h}</text>`;
+  }
+
+  let ringHTML = '';
+  for (let i = 0; i < 12; i++) {
+    const minVal = i * 5;
+    const p = polar(142, i * 30);
+    ringHTML += `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#2563eb">${pad2(minVal)}</text>`;
+  }
+
+  svg.innerHTML = `
+    <circle cx="${cx}" cy="${cy}" r="154" fill="#e2e8f0" />
+    <circle cx="${cx}" cy="${cy}" r="128" fill="#ffffff" stroke="#cbd5e1" stroke-width="3" />
+    <g id="minuteRingGroup" style="display:${cfg.showMinuteRing ? 'block' : 'none'}">${ringHTML}</g>
+    <path id="hourZonePath" fill="rgba(239, 68, 68, 0.14)" style="display:${cfg.showHourZone ? 'block' : 'none'}" />
+    <path id="minuteSectorPath" fill="rgba(37, 99, 235, 0.14)" style="display:${cfg.showMinuteSector ? 'block' : 'none'}" />
+    <g>${ticksHTML}</g>
+    <g>${numbersHTML}</g>
+    <!-- Часовая стрелка (красная) -->
+    <g id="hourHandGroup">
+      <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 64}" stroke="#ef4444" stroke-width="9" stroke-linecap="round" />
+      <circle cx="${cx}" cy="${cy - 58}" r="14" fill="transparent" />
+    </g>
+    <!-- Минутная стрелка (синяя) -->
+    <g id="minuteHandGroup">
+      <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 104}" stroke="#2563eb" stroke-width="6" stroke-linecap="round" />
+      <circle cx="${cx}" cy="${cy - 98}" r="16" fill="transparent" />
+    </g>
+    <circle cx="${cx}" cy="${cy}" r="9" fill="#0f172a" />
+    <circle cx="${cx}" cy="${cy}" r="4" fill="#ffffff" />
+  `;
+
+  wrapper.appendChild(svg);
+
+  // Электронное табло
+  const digitalEl = document.createElement('div');
+  digitalEl.className = 'digital-display';
+  digitalEl.style.display = cfg.showDigital ? 'inline-flex' : 'none';
+  wrapper.appendChild(digitalEl);
+
+  // Кнопки управления под часами
+  let controlsEl = null;
+  if (cfg.interactive) {
+    controlsEl = document.createElement('div');
+    controlsEl.className = 'clock-controls';
+    controlsEl.innerHTML = `
+      <div class="ctrl-group">
+        <button type="button" class="ctrl-btn hour-btn" data-delta="-60">−1 ч</button>
+        <button type="button" class="ctrl-btn hour-btn" data-delta="60">+1 ч</button>
+      </div>
+      <div class="ctrl-group">
+        <button type="button" class="ctrl-btn min5-btn" data-delta="-5">−5 мин</button>
+        <button type="button" class="ctrl-btn min5-btn" data-delta="5">+5 мин</button>
+      </div>
+      <div class="ctrl-group" style="grid-column: span 2;">
+        <button type="button" class="ctrl-btn min1-btn" data-delta="-1">−1 мин</button>
+        <button type="button" class="ctrl-btn min1-btn" data-delta="1">+1 мин</button>
+      </div>
+    `;
+    controlsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-delta]');
+      if (!btn) return;
+      const delta = parseInt(btn.dataset.delta, 10);
+      setTotalMinutes(currentMinutes + delta, true);
+    });
+    wrapper.appendChild(controlsEl);
+  }
+
+  container.appendChild(wrapper);
+
+  const hourHandGroup = svg.querySelector('#hourHandGroup');
+  const minuteHandGroup = svg.querySelector('#minuteHandGroup');
+  const minuteSectorPath = svg.querySelector('#minuteSectorPath');
+  const hourZonePath = svg.querySelector('#hourZonePath');
+  const minuteRingGroup = svg.querySelector('#minuteRingGroup');
+
+  function renderClock() {
+    const parts = getTimeParts(currentMinutes, cfg.use24h);
+    const minAngle = parts.m * 6;
+    const hourAngle = ((parts.h12 % 12) + parts.m / 60) * 30;
+
+    minuteHandGroup.setAttribute('transform', `rotate(${minAngle} ${cx} ${cy})`);
+    hourHandGroup.setAttribute('transform', `rotate(${hourAngle} ${cx} ${cy})`);
+
+    if (cfg.showMinuteSector) {
+      minuteSectorPath.style.display = 'block';
+      minuteSectorPath.setAttribute('d', buildArcPath(122, 0, minAngle));
+    } else {
+      minuteSectorPath.style.display = 'none';
+    }
+
+    if (cfg.showHourZone) {
+      hourZonePath.style.display = 'block';
+      const startH = (parts.h12 % 12) * 30;
+      hourZonePath.setAttribute('d', buildArcPath(106, startH, startH + 30));
+    } else {
+      hourZonePath.style.display = 'none';
+    }
+
+    minuteRingGroup.style.display = cfg.showMinuteRing ? 'block' : 'none';
+
+    digitalEl.innerHTML = `<span class="dig-h">${pad2(parts.displayH)}</span><span class="dig-sep">:</span><span class="dig-m">${pad2(parts.m)}</span>`;
+  }
+
+  function setTotalMinutes(val, emit = false) {
+    currentMinutes = normalizeTotalMinutes(Math.round(val));
+    lastMinuteVal = currentMinutes % 60;
+    renderClock();
+    if (emit) {
+      playTick();
+      if (cfg.onChange) cfg.onChange(currentMinutes);
+    }
+  }
+
+  // Перетаскивание стрелок пальцем или мышью
+  if (cfg.interactive) {
+    function getPointerCoords(evt) {
+      const rect = svg.getBoundingClientRect();
+      const x = ((evt.clientX - rect.left) / rect.width) * 320;
+      const y = ((evt.clientY - rect.top) / rect.height) * 320;
+      return { x, y };
+    }
+
+    function getAngleFromCenter(x, y) {
+      let deg = Math.atan2(y - cy, x - cx) * 180 / Math.PI + 90;
+      if (deg < 0) deg += 360;
+      return deg;
+    }
+
+    svg.addEventListener('pointerdown', (e) => {
+      svg.setPointerCapture(e.pointerId);
+      const { x, y } = getPointerCoords(e);
+      const dist = Math.hypot(x - cx, y - cy);
+
+      const parts = getTimeParts(currentMinutes, cfg.use24h);
+      const minTip = polar(95, parts.m * 6);
+      const hourTip = polar(58, ((parts.h12 % 12) + parts.m / 60) * 30);
+
+      const dMin = Math.hypot(x - minTip.x, y - minTip.y);
+      const dHour = Math.hypot(x - hourTip.x, y - hourTip.y);
+
+      if (dHour < 32 && dHour < dMin && dist < 85) {
+        draggingHand = 'hour';
+      } else {
+        draggingHand = 'minute';
+      }
+      lastMinuteVal = currentMinutes % 60;
+      handleDrag(e);
+    });
+
+    svg.addEventListener('pointermove', (e) => {
+      if (!draggingHand) return;
+      handleDrag(e);
+    });
+
+    svg.addEventListener('pointerup', () => { draggingHand = null; });
+    svg.addEventListener('pointercancel', () => { draggingHand = null; });
+
+    function handleDrag(e) {
+      const { x, y } = getPointerCoords(e);
+      const angle = getAngleFromCenter(x, y);
+
+      if (draggingHand === 'minute') {
+        const newMin = Math.round(angle / 6) % 60;
+        let diff = newMin - lastMinuteVal;
+        if (diff > 30) diff -= 60;
+        if (diff < -30) diff += 60;
+        if (diff !== 0) {
+          currentMinutes = normalizeTotalMinutes(currentMinutes + diff);
+          lastMinuteVal = newMin;
+          renderClock();
+          if (cfg.onChange) cfg.onChange(currentMinutes);
+        }
+      } else if (draggingHand === 'hour') {
+        const currentH24 = Math.floor(currentMinutes / 60);
+        const isPM = currentH24 >= 12;
+        const newH12 = Math.floor(angle / 30) % 12; // 0..11
+        const curM = currentMinutes % 60;
+        const newTotal = (isPM ? 720 : 0) + newH12 * 60 + curM;
+        if (newTotal !== currentMinutes) {
+          currentMinutes = normalizeTotalMinutes(newTotal);
+          renderClock();
+          if (cfg.onChange) cfg.onChange(currentMinutes);
+        }
+      }
+    }
+  }
+
+  renderClock();
+
+  return {
+    getTotalMinutes: () => currentMinutes,
+    setTotalMinutes,
+    updateOptions: (newOpts) => {
+      Object.assign(cfg, newOpts);
+      digitalEl.style.display = cfg.showDigital ? 'inline-flex' : 'none';
+      renderClock();
+    }
+  };
+}
+
+/**
+ * ============================================================
+ * 5. ОПИСАНИЕ ВСЕХ 6 УРОКОВ
+ * ============================================================
+ */
+const LESSONS = [
+  {
+    id: 1,
+    icon: '🧭',
+    title: 'Знакомство со стрелками',
+    desc: 'Кто ходит медленно, а кто бегает быстро',
+    steps: [
+      {
+        type: 'theory',
+        heading: 'Две главные стрелки',
+        text: `На часах живут две стрелки:<br>
+               • <span class="hl-hour">Короткая красная</span> показывает <b>часы</b>. Она важная и ходит медленно.<br>
+               • <span class="hl-min">Длинная синяя</span> показывает <b>минуты</b>. Она шустрая и бегает быстро!<br><br>
+               Покрути синюю стрелку пальцем целый круг и посмотри, как медленно сдвинется красная.`,
+        clock: { totalMinutes: 180, showMinuteRing: false, showMinuteSector: true, showDigital: true }
+      },
+      {
+        type: 'quiz',
+        heading: 'Мини-вопрос 1 из 2',
+        prompt: 'Какая стрелка показывает ЧАСЫ?',
+        clock: { totalMinutes: 240, interactive: false, showDigital: false },
+        options: [
+          { label: 'Короткая красная', correct: true },
+          { label: 'Длинная синяя', correct: false }
+        ],
+        okMsg: 'Верно! Короткая красная стрелка всегда показывает часы.',
+        errMsg: 'Не совсем! Вспомни: часы показывает короткая красная стрелка.'
+      },
+      {
+        type: 'quiz',
+        heading: 'Мини-вопрос 2 из 2',
+        prompt: 'Длинная синяя стрелка пробежала один полный круг. На сколько цифр сдвинулась красная?',
+        clock: { totalMinutes: 300, interactive: false, showDigital: false },
+        options: [
+          { label: 'На 1 цифру (прошёл 1 час)', correct: true },
+          { label: 'На 5 цифр', correct: false },
+          { label: 'Осталась на месте', correct: false }
+        ],
+        okMsg: 'Молодец! Один круг минутной стрелки — это ровно 1 час.',
+        errMsg: 'Подумай ещё: за 1 полный круг синей стрелки проходит ровно 1 час.'
+      }
+    ]
+  },
+  {
+    id: 2,
+    icon: '🎯',
+    title: 'Ровные часы',
+    desc: 'Когда длинная стрелка смотрит вверх на 12',
+    steps: [
+      {
+        type: 'theory',
+        heading: 'Правило ровных часов',
+        text: `Когда <span class="hl-min">длинная синяя</span> смотрит прямо вверх на <b>12</b>, это значит <b>00 минут</b>.<br>
+               Тогда просто смотрим, на какую цифру показывает <span class="hl-hour">короткая красная</span>!<br>
+               Понажимай кнопки <b>+1 ч</b> и посмотри, как меняется время.`,
+        clock: { totalMinutes: 120, showMinuteRing: false, showMinuteSector: false, showDigital: true }
+      },
+      {
+        type: 'set',
+        heading: 'Задание 1 из 3',
+        prompt: 'Поставь на часах ровно 3 часа (3:00)',
+        startMinutes: 60,
+        target: { h12: 3, m: 0 },
+        showDigital: false
+      },
+      {
+        type: 'set',
+        heading: 'Задание 2 из 3',
+        prompt: 'Поставь на часах ровно 8 часов (8:00)',
+        startMinutes: 180,
+        target: { h12: 8, m: 0 },
+        showDigital: false
+      },
+      {
+        type: 'set',
+        heading: 'Задание 3 из 3',
+        prompt: 'Поставь на часах ровно 11 часов (11:00)',
+        startMinutes: 360,
+        target: { h12: 11, m: 0 },
+        showDigital: false
+      }
+    ]
+  },
+  {
+    id: 3,
+    icon: '✋',
+    title: 'Считаем по 5 минут',
+    desc: 'Умножаем каждую цифру на 5',
+    steps: [
+      {
+        type: 'theory',
+        heading: 'Секрет пятёрок',
+        text: `Для <span class="hl-min">длинной синей</span> стрелки каждая большая цифра — это <b>5 минут</b>!<br>
+               1 → <b>05</b>, 2 → <b>10</b>, 3 → <b>15</b>, 6 → <b>30</b>...<br>
+               Покрути синюю стрелку и посмотри на синие подсказки снаружи циферблата.`,
+        clock: { totalMinutes: 195, showMinuteRing: true, showMinuteSector: true, showDigital: true }
+      },
+      {
+        type: 'set',
+        heading: 'Задание 1 из 3',
+        prompt: 'Выстави на часах 2:15 (2 часа 15 минут)',
+        startMinutes: 120,
+        target: { h12: 2, m: 15 },
+        showMinuteRing: true,
+        showMinuteSector: true,
+        showDigital: false
+      },
+      {
+        type: 'set',
+        heading: 'Задание 2 из 3',
+        prompt: 'Выстави на часах 7:40 (7 часов 40 минут)',
+        startMinutes: 420,
+        target: { h12: 7, m: 40 },
+        showMinuteRing: true,
+        showMinuteSector: true,
+        showDigital: false
+      },
+      {
+        type: 'set',
+        heading: 'Задание 3 из 3',
+        prompt: 'Выстави на часах 10:25 (10 часов 25 минут)',
+        startMinutes: 600,
+        target: { h12: 10, m: 25 },
+        showMinuteRing: true,
+        showMinuteSector: true,
+        showDigital: false
+      }
+    ]
+  },
+  {
+    id: 4,
+    icon: '🔍',
+    title: 'Секрет короткой стрелки',
+    desc: 'Половина часа, четверть и главная ловушка',
+    steps: [
+      {
+        type: 'theory',
+        heading: 'Главная хитрость часов!',
+        text: `Посмотри на время <b>3:45</b>: <span class="hl-hour">красная стрелка</span> уже почти дошла до 4, но ещё <b>не перешагнула</b> её! Значит, сейчас всё ещё <b>3 часа</b>.<br>
+               А ещё запомни слова:<br>
+               • <b>15 мин</b> (на 3) — четверть<br>
+               • <b>30 мин</b> (на 6) — половина<br>
+               • <b>45 мин</b> (на 9) — без пятнадцати`,
+        clock: { totalMinutes: 225, showMinuteRing: true, showHourZone: true, showDigital: true }
+      },
+      {
+        type: 'quiz',
+        heading: 'Задание 1 из 3 (проверка на внимательность!)',
+        prompt: 'Который сейчас час? Не попадись в ловушку!',
+        clock: { totalMinutes: 290, interactive: false, showHourZone: true, showMinuteRing: true, showDigital: false }, // 4:50
+        options: [
+          { label: '4:50', correct: true },
+          { label: '5:50', correct: false },
+          { label: '4:10', correct: false },
+          { label: '5:10', correct: false }
+        ],
+        okMsg: 'Браво! Красная стрелка ещё не перешагнула 5, поэтому это 4:50.',
+        errMsg: 'Осторожно, ловушка! Красная стрелка ещё в зоне четвёрки (не перешагнула 5), значит это 4:50.'
+      },
+      {
+        type: 'set',
+        heading: 'Задание 2 из 3',
+        prompt: 'Выстави 6:30 (половина седьмого)',
+        startMinutes: 360,
+        target: { h12: 6, m: 30 },
+        showMinuteRing: true,
+        showHourZone: true,
+        showDigital: false
+      },
+      {
+        type: 'set',
+        heading: 'Задание 3 из 3',
+        prompt: 'Выстави 9:45 (без пятнадцати десять)',
+        startMinutes: 540,
+        target: { h12: 9, m: 45 },
+        showMinuteRing: true,
+        showHourZone: true,
+        showDigital: false
+      }
+    ]
+  },
+  {
+    id: 5,
+    icon: '🔬',
+    title: 'Точные минуты',
+    desc: 'Считаем маленькие деления по одному',
+    steps: [
+      {
+        type: 'theory',
+        heading: 'Как считать точные минуты?',
+        text: `Если <span class="hl-min">синяя стрелка</span> остановилась между большими цифрами:<br>
+               1. Найди ближайшую «пятёрку» позади (например, 3 → <b>15</b>).<br>
+               2. Досчитай маленькие чёрточки: +1, +2...<br>
+               На часах 4:17 → это <b>15 + 2 = 17 минут</b>!`,
+        clock: { totalMinutes: 257, showMinuteRing: true, showMinuteSector: true, showDigital: true }
+      },
+      {
+        type: 'set',
+        heading: 'Задание 1 из 3',
+        prompt: 'Выстави точно 4:17 (удобно нажать +1 мин)',
+        startMinutes: 255,
+        target: { h12: 4, m: 17 },
+        showMinuteRing: true,
+        showDigital: false
+      },
+      {
+        type: 'set',
+        heading: 'Задание 2 из 3',
+        prompt: 'Выстави точно 1:53 (1 час 53 минуты)',
+        startMinutes: 110,
+        target: { h12: 1, m: 53 },
+        showMinuteRing: true,
+        showDigital: false
+      },
+      {
+        type: 'set',
+        heading: 'Задание 3 из 3',
+        prompt: 'Выстави точно 8:08 (8 часов 08 минут)',
+        startMinutes: 480,
+        target: { h12: 8, m: 8 },
+        showMinuteRing: true,
+        showDigital: false
+      }
+    ]
+  },
+  {
+    id: 6,
+    icon: '☀️',
+    title: 'День и ночь (24 часа)',
+    desc: 'Правило +12 для времени после полудня',
+    steps: [
+      {
+        type: 'theory',
+        heading: 'Почему бывает 15:00 и 20:00?',
+        text: `В сутках <b>24 часа</b>, а на циферблате только 12 цифр. Поэтому стрелка обходит круг <b>дважды</b>!<br>
+               После обеда (после 12:00) просто прибавляй <b>+12</b>:<br>
+               3 часа дня → <b>3 + 12 = 15:00</b>.<br>
+               Попробуй переключить ☀️ Утро и 🌙 Вечер!`,
+        clock: { totalMinutes: 900, showMinuteRing: false, showDigital: true, use24h: true },
+        showDayNightToggle: true
+      },
+      {
+        type: 'quiz',
+        heading: 'Задание 1 из 3',
+        prompt: 'На часах 4:00, но уже вечер (после полудня). Как это запишут электронные часы?',
+        clock: { totalMinutes: 960, interactive: false, showDigital: false },
+        options: [
+          { label: '16:00 (4 + 12)', correct: true },
+          { label: '14:00', correct: false },
+          { label: '04:00', correct: false },
+          { label: '18:00', correct: false }
+        ],
+        okMsg: 'Отлично! 4 + 12 = 16:00.',
+        errMsg: 'Прибавь 12 к цифре 4: 4 + 12 = 16:00.'
+      },
+      {
+        type: 'quiz',
+        heading: 'Задание 2 из 3',
+        prompt: 'На телефоне 21:30. На какую цифру показывает короткая стрелка на обычных часах?',
+        clock: { totalMinutes: 1290, interactive: false, showDigital: false },
+        options: [
+          { label: 'Между 9 и 10 (9 часов вечера)', correct: true },
+          { label: 'Между 7 и 8', correct: false },
+          { label: 'Между 11 и 12', correct: false }
+        ],
+        okMsg: 'Точно! 21 − 12 = 9 часов вечера.',
+        errMsg: 'Вычти 12 из 21: 21 − 12 = 9. Значит, 9 часов вечера!'
+      },
+      {
+        type: 'set',
+        heading: 'Задание 3 из 3',
+        prompt: 'Выстави на часах 15:20 (подсказка: 15 − 12 = 3)',
+        startMinutes: 720,
+        target: { h12: 3, m: 20 },
+        showMinuteRing: true,
+        showDigital: false
+      }
+    ]
+  }
+];
+
+/**
+ * ============================================================
+ * 6. НАВИГАЦИЯ И РЕНДЕР ЭКРАНОВ
+ * ============================================================
+ */
+const appEl = document.getElementById('app');
+const btnBack = document.getElementById('btnBack');
+const brandTitle = document.getElementById('brandTitle');
+
+btnBack.addEventListener('click', () => {
+  playTick();
+  renderMenu();
+});
+
+document.getElementById('btnSound').addEventListener('click', () => {
+  state.soundEnabled = !state.soundEnabled;
+  saveState();
+  if (state.soundEnabled) playTick();
+});
+
+// Модалка сброса прогресса
+const confirmModal = document.getElementById('confirmModal');
+document.getElementById('modalCancel').addEventListener('click', () => {
+  confirmModal.classList.remove('open');
+});
+document.getElementById('modalConfirm').addEventListener('click', () => {
+  state.completedLessons = {};
+  state.stars = 0;
+  state.bestExamScore = 0;
+  saveState();
+  confirmModal.classList.remove('open');
+  renderMenu();
+});
+
+function setHeaderMode(inMenu) {
+  btnBack.style.display = inMenu ? 'none' : 'inline-flex';
+  brandTitle.style.display = inMenu ? 'flex' : 'none';
+}
+
+/* ---------- ГЛАВНОЕ МЕНЮ ---------- */
+function renderMenu() {
+  setHeaderMode(true);
+  const completedCount = Object.keys(state.completedLessons).length;
+  const pct = Math.round((completedCount / LESSONS.length) * 100);
+
+  let html = `
+    <div class="card progress-card">
+      <div class="progress-header">
+        <span>Твой прогресс обучения</span>
+        <span>${completedCount} из ${LESSONS.length} уроков</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width:${pct}%"></div>
+      </div>
+    </div>
+
+    <div class="menu-grid">
+  `;
+
+  LESSONS.forEach(lesson => {
+    const done = !!state.completedLessons[lesson.id];
+    html += `
+      <button class="lesson-card ${done ? 'done' : ''}" data-open-lesson="${lesson.id}">
+        <div class="lesson-icon">${lesson.icon}</div>
+        <div class="lesson-info">
+          <div class="lesson-num">Урок ${lesson.id}</div>
+          <div class="lesson-title">${lesson.title}</div>
+          <div class="lesson-desc">${lesson.desc}</div>
+        </div>
+        <div class="lesson-status">${done ? '✅' : '▶️'}</div>
+      </button>
+    `;
+  });
+
+  html += `
+      <button class="lesson-card special-sandbox" id="btnOpenSandbox">
+        <div class="lesson-icon" style="background:#fef3c7;">🎮</div>
+        <div class="lesson-info">
+          <div class="lesson-num" style="color:#d97706;">Песочница</div>
+          <div class="lesson-title">Покрути сам</div>
+          <div class="lesson-desc">Крути стрелки и читай пошаговую расшифровку времени</div>
+        </div>
+        <div class="lesson-status">✨</div>
+      </button>
+
+      <button class="lesson-card special-exam" id="btnOpenExam">
+        <div class="lesson-icon" style="background:#fee2e2;">🏆</div>
+        <div class="lesson-info">
+          <div class="lesson-num" style="color:#dc2626;">Контрольное задание</div>
+          <div class="lesson-title">Экзамен (10 вопросов)</div>
+          <div class="lesson-desc">${state.bestExamScore > 0 ? `Лучший результат: ${state.bestExamScore} из 10` : 'Проверь свои знания и получи диплом!'}</div>
+        </div>
+        <div class="lesson-status">🎓</div>
+      </button>
+    </div>
+
+    <button class="reset-link" id="btnResetProgress">Сбросить весь прогресс</button>
+  `;
+
+  appEl.innerHTML = html;
+
+  appEl.querySelectorAll('[data-open-lesson]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      playTick();
+      startLesson(parseInt(btn.dataset.openLesson, 10));
+    });
+  });
+
+  document.getElementById('btnOpenSandbox').addEventListener('click', () => {
+    playTick();
+    renderSandbox();
+  });
+
+  document.getElementById('btnOpenExam').addEventListener('click', () => {
+    playTick();
+    startExam();
+  });
+
+  document.getElementById('btnResetProgress').addEventListener('click', () => {
+    confirmModal.classList.add('open');
+  });
+}
+
+/* ---------- ПРОХОЖДЕНИЕ УРОКА ---------- */
+function startLesson(lessonId) {
+  setHeaderMode(false);
+  const lesson = LESSONS.find(l => l.id === lessonId);
+  let stepIdx = 0;
+
+  function renderStep() {
+    const step = lesson.steps[stepIdx];
+    const dotsHtml = lesson.steps.map((_, i) => {
+      const cls = i < stepIdx ? 'done' : (i === stepIdx ? 'active' : '');
+      return `<div class="step-dot ${cls}"></div>`;
+    }).join('');
+
+    appEl.innerHTML = `
+      <div class="card">
+        <div class="step-indicator">${dotsHtml}</div>
+        <h2 class="lesson-heading">${step.heading}</h2>
+        <div id="stepContent"></div>
+        <div id="stepFeedback" class="feedback"></div>
+        <div id="stepActions"></div>
+      </div>
+    `;
+
+    const contentEl = document.getElementById('stepContent');
+    const feedbackEl = document.getElementById('stepFeedback');
+    const actionsEl = document.getElementById('stepActions');
+
+    function showNextButton(label = 'Дальше →') {
+      actionsEl.innerHTML = `<button class="btn-main success" id="btnNextStep">${label}</button>`;
+      document.getElementById('btnNextStep').addEventListener('click', () => {
+        playTick();
+        if (stepIdx < lesson.steps.length - 1) {
+          stepIdx++;
+          renderStep();
+        } else {
+          finishLesson(lesson);
+        }
+      });
+    }
+
+    // --- ШАГ ТИПА: ТЕОРИЯ ---
+    if (step.type === 'theory') {
+      const exp = document.createElement('div');
+      exp.className = 'explain-box';
+      exp.innerHTML = step.text;
+      contentEl.appendChild(exp);
+
+      let clockApi = null;
+      if (step.showDayNightToggle) {
+        const toggleRow = document.createElement('div');
+        toggleRow.className = 'toggle-row';
+        toggleRow.innerHTML = `
+          <button type="button" class="chip-btn" id="btnMorning">☀️ Утро (до 12)</button>
+          <button type="button" class="chip-btn night" id="btnEvening">🌙 День / Вечер (+12)</button>
+        `;
+        contentEl.appendChild(toggleRow);
+
+        clockApi = createInteractiveClock(contentEl, step.clock);
+
+        const btnM = document.getElementById('btnMorning');
+        const btnE = document.getElementById('btnEvening');
+        btnM.addEventListener('click', () => {
+          playTick();
+          const cur = clockApi.getTotalMinutes();
+          if (cur >= 720) clockApi.setTotalMinutes(cur - 720);
+          btnM.classList.add('active');
+          btnE.classList.remove('night');
+        });
+        btnE.addEventListener('click', () => {
+          playTick();
+          const cur = clockApi.getTotalMinutes();
+          if (cur < 720) clockApi.setTotalMinutes(cur + 720);
+          btnE.classList.add('night');
+          btnM.classList.remove('active');
+        });
+      } else {
+        clockApi = createInteractiveClock(contentEl, step.clock);
+      }
+
+      showNextButton('Понятно! К заданиям →');
+    }
+
+    // --- ШАГ ТИПА: ВЫБОР ОТВЕТА ---
+    else if (step.type === 'quiz') {
+      const promptEl = document.createElement('div');
+      promptEl.className = 'task-prompt';
+      promptEl.textContent = step.prompt;
+      contentEl.appendChild(promptEl);
+
+      createInteractiveClock(contentEl, step.clock);
+
+      const grid = document.createElement('div');
+      grid.className = 'options-grid' + (step.options.length <= 3 ? ' single-col' : '');
+      let answered = false;
+
+      step.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
+          if (answered) return;
+          if (opt.correct) {
+            answered = true;
+            btn.classList.add('correct');
+            playSuccess();
+            feedbackEl.className = 'feedback show ok';
+            feedbackEl.textContent = '🎉 ' + step.okMsg;
+            showNextButton(stepIdx === lesson.steps.length - 1 ? 'Завершить урок ⭐' : 'Следующее задание →');
+          } else {
+            btn.classList.add('wrong');
+            playError();
+            feedbackEl.className = 'feedback show err';
+            feedbackEl.textContent = '💡 ' + step.errMsg;
+          }
+        });
+        grid.appendChild(btn);
+      });
+      contentEl.appendChild(grid);
+    }
+
+    // --- ШАГ ТИПА: ВЫСТАВИТЬ ВРЕМЯ НА ЧАСАХ ---
+    else if (step.type === 'set') {
+      const promptEl = document.createElement('div');
+      promptEl.className = 'task-prompt';
+      promptEl.textContent = step.prompt;
+      contentEl.appendChild(promptEl);
+
+      const clockApi = createInteractiveClock(contentEl, {
+        totalMinutes: step.startMinutes,
+        interactive: true,
+        showMinuteRing: !!step.showMinuteRing,
+        showMinuteSector: !!step.showMinuteSector,
+        showHourZone: !!step.showHourZone,
+        showDigital: !!step.showDigital
+      });
+
+      actionsEl.innerHTML = `<button class="btn-main" id="btnCheckClock">Проверить</button>`;
+      document.getElementById('btnCheckClock').addEventListener('click', () => {
+        const parts = getTimeParts(clockApi.getTotalMinutes(), false);
+        if (parts.h12 === step.target.h12 && parts.m === step.target.m) {
+          playSuccess();
+          feedbackEl.className = 'feedback show ok';
+          feedbackEl.textContent = `🎉 Отлично! На часах ровно ${parts.h12}:${pad2(parts.m)}.`;
+          showNextButton(stepIdx === lesson.steps.length - 1 ? 'Завершить урок ⭐' : 'Дальше →');
+        } else {
+          playError();
+          feedbackEl.className = 'feedback show err';
+          let hint = `Сейчас на часах ${parts.h12}:${pad2(parts.m)}. `;
+          if (parts.h12 !== step.target.h12) hint += `Проверь красную часовую стрелку! `;
+          if (parts.m !== step.target.m) hint += `Проверь синюю минутную стрелку!`;
+          feedbackEl.textContent = '🤔 ' + hint;
+        }
+      });
+    }
+  }
+
+  renderStep();
+}
+
+function finishLesson(lesson) {
+  const isFirstTime = markLessonDone(lesson.id, 3);
+  playFanfare();
+  appEl.innerHTML = `
+    <div class="card" style="text-align:center; padding:26px 18px;">
+      <div style="font-size:3.5rem; margin-bottom:8px;">🌟</div>
+      <h2 class="lesson-heading">Урок ${lesson.id} пройден!</h2>
+      <p style="color:var(--text-muted); margin:6px 0 14px;">Ты отлично справился с темой «${lesson.title}»!</p>
+      ${isFirstTime ? `<div class="star-badge" style="display:inline-flex; font-size:1.1rem; margin-bottom:16px;">+3 звёздочки ⭐</div>` : ''}
+      <button class="btn-main success" id="btnBackToMenu">Вернуться в меню</button>
+    </div>
+  `;
+  document.getElementById('btnBackToMenu').addEventListener('click', () => {
+    playTick();
+    renderMenu();
+  });
+}
+
+/* ---------- ПЕСОЧНИЦА «ПОКРУТИ САМ» ---------- */
+function renderSandbox() {
+  setHeaderMode(false);
+  let showRing = true;
+  let showSector = true;
+  let use24h = false;
+
+  appEl.innerHTML = `
+    <div class="card">
+      <h2 class="lesson-heading">🎮 Покрути сам</h2>
+      <div class="toggle-row">
+        <button type="button" class="chip-btn active" id="tgRing">05..55 Подсказки</button>
+        <button type="button" class="chip-btn active" id="tgSector">Сектор минут</button>
+        <button type="button" class="chip-btn" id="tg24">☀️ 12ч / 24ч</button>
+      </div>
+      <div id="sandboxClock"></div>
+      <div id="sandboxWords" style="text-align:center; font-size:1.12rem; font-weight:800; color:#0f172a; margin:10px 0 8px;"></div>
+      <div id="sandboxExplain" class="explain-box" style="margin-bottom:0;"></div>
+    </div>
+  `;
+
+  const wordsEl = document.getElementById('sandboxWords');
+  const explainEl = document.getElementById('sandboxExplain');
+
+  function updateInfo(totalMin) {
+    wordsEl.textContent = '🗣️ ' + formatRussianTime(totalMin);
+    explainEl.innerHTML = explainTimeStepByStep(totalMin, use24h);
+  }
+
+  const clockApi = createInteractiveClock(document.getElementById('sandboxClock'), {
+    totalMinutes: 205, // 3:25
+    interactive: true,
+    showMinuteRing: showRing,
+    showMinuteSector: showSector,
+    showDigital: true,
+    use24h: use24h,
+    onChange: updateInfo
+  });
+
+  updateInfo(clockApi.getTotalMinutes());
+
+  document.getElementById('tgRing').addEventListener('click', (e) => {
+    playTick();
+    showRing = !showRing;
+    e.currentTarget.classList.toggle('active', showRing);
+    clockApi.updateOptions({ showMinuteRing: showRing });
+  });
+
+  document.getElementById('tgSector').addEventListener('click', (e) => {
+    playTick();
+    showSector = !showSector;
+    e.currentTarget.classList.toggle('active', showSector);
+    clockApi.updateOptions({ showMinuteSector: showSector });
+  });
+
+  document.getElementById('tg24').addEventListener('click', (e) => {
+    playTick();
+    use24h = !use24h;
+    e.currentTarget.classList.toggle('night', use24h);
+    e.currentTarget.textContent = use24h ? '🌙 Режим 24 часа' : '☀️ 12ч / 24ч';
+    if (use24h && clockApi.getTotalMinutes() < 720) {
+      clockApi.setTotalMinutes(clockApi.getTotalMinutes() + 720);
+    }
+    clockApi.updateOptions({ use24h });
+    updateInfo(clockApi.getTotalMinutes());
+  });
+}
+
+/* ---------- КОНТРОЛЬНОЕ ЗАДАНИЕ (ЭКЗАМЕН — 10 ВОПРОСОВ) ---------- */
+function generateExamQuestions() {
+  const questions = [];
+  const usedTimes = new Set();
+
+  function pickRandomTime(difficulty) {
+    for (let tries = 0; tries < 50; tries++) {
+      const h12 = Math.floor(Math.random() * 12) + 1;
+      let m = 0;
+      if (difficulty === 'easy') m = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+      else if (difficulty === 'med') m = Math.floor(Math.random() * 12) * 5;
+      else m = Math.floor(Math.random() * 60);
+      const key = `${h12}:${m}`;
+      if (!usedTimes.has(key)) {
+        usedTimes.add(key);
+        return { h12, m, total: (h12 % 12) * 60 + m };
+      }
+    }
+    return { h12: 3, m: 15, total: 195 };
+  }
+
+  for (let i = 0; i < 10; i++) {
+    const diff = i < 3 ? 'easy' : (i < 7 ? 'med' : 'hard');
+    const time = pickRandomTime(diff);
+    const format = i % 2 === 0 ? 'A' : 'B'; // Чередуем Тип А (выбор) и Тип Б (выставить)
+
+    if (format === 'A') {
+      // Генерируем 3 правдоподобных неправильных варианта
+      const correctStr = `${time.h12}:${pad2(time.m)}`;
+      const opts = new Set([correctStr]);
+      const nextH = (time.h12 % 12) + 1;
+      const prevH = time.h12 === 1 ? 12 : time.h12 - 1;
+      const candidates = [
+        `${nextH}:${pad2(time.m)}`,
+        `${prevH}:${pad2(time.m)}`,
+        `${time.h12}:${pad2((time.m + 5) % 60)}`,
+        `${time.h12}:${pad2((time.m + 55) % 60)}`,
+        `${time.h12}:${pad2((time.m + 15) % 60)}`
+      ];
+      for (const c of candidates) {
+        if (opts.size < 4) opts.add(c);
+      }
+      const shuffled = Array.from(opts).sort(() => Math.random() - 0.5);
+      questions.push({ format: 'A', time, correctStr, options: shuffled });
+    } else {
+      questions.push({ format: 'B', time, correctStr: `${time.h12}:${pad2(time.m)}` });
+    }
+  }
+  return questions;
+}
+
+function startExam() {
+  setHeaderMode(false);
+  const questions = generateExamQuestions();
+  let qIdx = 0;
+  let score = 0;
+  const mistakes = [];
+
+  function renderQuestion() {
+    const q = questions[qIdx];
+    const pct = Math.round((qIdx / questions.length) * 100);
+
+    appEl.innerHTML = `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.9rem; color:var(--text-muted); margin-bottom:6px;">
+          <span>🏆 Экзамен</span>
+          <span>Вопрос ${qIdx + 1} из ${questions.length}</span>
+        </div>
+        <div class="progress-bar-bg" style="background:#e2e8f0; margin-bottom:14px;">
+          <div class="progress-bar-fill" style="width:${pct}%; background:var(--min-color);"></div>
+        </div>
+        <div id="examBody"></div>
+        <div id="examFeedback" class="feedback"></div>
+        <div id="examNext"></div>
+      </div>
+    `;
+
+    const bodyEl = document.getElementById('examBody');
+    const fbEl = document.getElementById('examFeedback');
+    const nextEl = document.getElementById('examNext');
+
+    function showNext() {
+      nextEl.innerHTML = `<button class="btn-main" id="btnNextQ">${qIdx === questions.length - 1 ? 'Показать результат 🏆' : 'Следующий вопрос →'}</button>`;
+      document.getElementById('btnNextQ').addEventListener('click', () => {
+        playTick();
+        if (qIdx < questions.length - 1) {
+          qIdx++;
+          renderQuestion();
+        } else {
+          renderExamResults(score, mistakes);
+        }
+      });
+    }
+
+    if (q.format === 'A') {
+      bodyEl.innerHTML = `<div class="task-prompt">Который час показывают часы?</div>`;
+      createInteractiveClock(bodyEl, {
+        totalMinutes: q.time.total,
+        interactive: false,
+        showMinuteRing: false,
+        showDigital: false
+      });
+
+      const grid = document.createElement('div');
+      grid.className = 'options-grid';
+      let locked = false;
+
+      q.options.forEach(optStr => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = optStr;
+        btn.addEventListener('click', () => {
+          if (locked) return;
+          locked = true;
+          if (optStr === q.correctStr) {
+            score++;
+            btn.classList.add('correct');
+            playSuccess();
+            fbEl.className = 'feedback show ok';
+            fbEl.textContent = '✅ Верно!';
+          } else {
+            btn.classList.add('wrong');
+            playError();
+            mistakes.push({
+              task: `Определить время по часам`,
+              yours: optStr,
+              correct: q.correctStr
+            });
+            fbEl.className = 'feedback show err';
+            fbEl.textContent = `❌ Правильный ответ: ${q.correctStr}`;
+          }
+          showNext();
+        });
+        grid.appendChild(btn);
+      });
+      bodyEl.appendChild(grid);
+    } else {
+      bodyEl.innerHTML = `<div class="task-prompt">Выстави на часах: ${q.correctStr}</div>`;
+      const clockApi = createInteractiveClock(bodyEl, {
+        totalMinutes: 720, // 12:00
+        interactive: true,
+        showMinuteRing: false,
+        showDigital: false
+      });
+
+      nextEl.innerHTML = `<button class="btn-main" id="btnCheckExamClock">Проверить</button>`;
+      document.getElementById('btnCheckExamClock').addEventListener('click', () => {
+        const parts = getTimeParts(clockApi.getTotalMinutes(), false);
+        const userStr = `${parts.h12}:${pad2(parts.m)}`;
+        if (parts.h12 === q.time.h12 && parts.m === q.time.m) {
+          score++;
+          playSuccess();
+          fbEl.className = 'feedback show ok';
+          fbEl.textContent = `✅ Отлично! Точно ${q.correctStr}.`;
+        } else {
+          playError();
+          mistakes.push({
+            task: `Выставить на часах ${q.correctStr}`,
+            yours: userStr,
+            correct: q.correctStr
+          });
+          fbEl.className = 'feedback show err';
+          fbEl.textContent = `❌ Ты выставил ${userStr}, а нужно было ${q.correctStr}.`;
+        }
+        showNext();
+      });
+    }
+  }
+
+  renderQuestion();
+}
+
+function renderExamResults(score, mistakes) {
+  let earnedStars = 0;
+  if (score >= 9) earnedStars = 5;
+  else if (score >= 7) earnedStars = 3;
+  else if (score >= 5) earnedStars = 1;
+
+  if (earnedStars > 0) addStars(earnedStars);
+  if (score > state.bestExamScore) {
+    state.bestExamScore = score;
+    saveState();
+  }
+  if (score >= 7) playFanfare();
+
+  let diplomaHtml = '';
+  if (score >= 8) {
+    diplomaHtml = `
+      <div class="diploma">
+        <div style="font-size:2.6rem;">🏆</div>
+        <div style="font-size:0.85rem; font-weight:800; text-transform:uppercase; color:#d97706;">Почётный диплом</div>
+        <div class="diploma-title">МАСТЕР ВРЕМЕНИ</div>
+        <p style="margin:6px 0 0; font-size:0.95rem; color:#78350f;">Подтверждает, что ты отлично понимаешь время по стрелочным часам!</p>
+      </div>
+    `;
+  }
+
+  let mistakesHtml = '';
+  if (mistakes.length > 0) {
+    mistakesHtml = `<h3 style="text-align:left; margin:16px 0 8px; font-size:1rem;">Разбор ошибок:</h3>`;
+    mistakes.forEach(m => {
+      mistakesHtml += `
+        <div class="mistake-item">
+          <b>${m.task}</b><br>
+          Твой ответ: <span style="color:var(--danger); font-weight:700;">${m.yours}</span> · Правильно: <span style="color:var(--success); font-weight:700;">${m.correct}</span>
+        </div>
+      `;
+    });
+  }
+
+  appEl.innerHTML = `
+    <div class="card" style="text-align:center;">
+      <h2 class="lesson-heading">Экзамен завершён!</h2>
+      <div style="font-size:2.4rem; font-weight:900; color:var(--min-color); margin:8px 0;">${score} из 10</div>
+      ${earnedStars > 0 ? `<div class="star-badge" style="display:inline-flex; margin-bottom:10px;">Заработано: +${earnedStars} ⭐</div>` : '<p style="color:var(--text-muted);">Повтори уроки и попробуй ещё раз — у тебя обязательно получится!</p>'}
+      ${diplomaHtml}
+      ${mistakesHtml}
+      <button class="btn-main success" id="btnRetryExam">Пройти заново</button>
+      <button class="btn-secondary" id="btnExamMenu">В главное меню</button>
+    </div>
+  `;
+
+  document.getElementById('btnRetryExam').addEventListener('click', () => {
+    playTick();
+    startExam();
+  });
+  document.getElementById('btnExamMenu').addEventListener('click', () => {
+    playTick();
+    renderMenu();
+  });
+}
+
+// Инициализация приложения
+loadState();
+renderMenu();
+</script>
+</body>
+</html>
